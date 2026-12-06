@@ -1,6 +1,6 @@
  async function getAllDepartmentService() {
 
-     let baseURL ="http://localhost/project-mit/viru/server/controller/DepartmentCotnroller.php";
+     let baseURL ="../../server/controller/DepartmentCotnroller.php";
      const response = await fetch(
         `${baseURL}?method=findAll`
     );

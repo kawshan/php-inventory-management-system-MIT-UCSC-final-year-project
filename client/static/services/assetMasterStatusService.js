@@ -1,6 +1,6 @@
  async function getAllAssetStatus() {
 
-     let baseURL ="http://localhost/project-mit/viru/server/controller/AssetStatusController.php";
+     let baseURL ="../../server/controller/AssetStatusController.php";
      const response = await fetch(
         `${baseURL}?method=findAll`
     );

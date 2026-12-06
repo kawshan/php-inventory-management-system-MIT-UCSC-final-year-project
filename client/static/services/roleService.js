@@ -1,6 +1,6 @@
  async function getAllRolesService() {
 
-     let baseURL ="http://localhost/project-mit/viru/server/controller/RoleController.php";
+     let baseURL ="../../server/controller/RoleController.php";
      const response = await fetch(
         `${baseURL}?method=findAll`
     );
@@ -16,7 +16,7 @@
 
  async function getAllRolesWithoutAdminAndOwnerService() {
 
-     let baseURL ="http://localhost/project-mit/viru/server/controller/RoleController.php";
+     let baseURL ="../../server/controller/RoleController.php";
      const response = await fetch(
          `${baseURL}?method=getAllRolesWithoutAdminAndOwner`
      );

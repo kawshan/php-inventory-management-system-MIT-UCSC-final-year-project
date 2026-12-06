@@ -1,6 +1,6 @@
  async function getAllModulesService() {
 
-     let baseURL ="http://localhost/project-mit/viru/server/controller/ModuleController.php";
+     let baseURL ="../../server/controller/ModuleController.php";
      const response = await fetch(
         `${baseURL}?method=findAll`
     );

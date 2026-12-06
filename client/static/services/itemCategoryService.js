@@ -1,5 +1,5 @@
 async function getAllItemCategories() {
-    let baseURL = "http://localhost/project-mit/viru/server/controller/ItemCategoryController.php";
+    let baseURL = "../../server/controller/ItemCategoryController.php";
     const response = await fetch(
         `${baseURL}?method=getAllItemCategoryMaster`
     );
@@ -13,7 +13,7 @@ async function getAllItemCategories() {
 
 
 async function createItemCategoryService(data) {
-    let baseURL = "http://localhost/project-mit/viru/server/controller/ItemCategoryController.php";
+    let baseURL = "../../server/controller/ItemCategoryController.php";
 
     const response = await fetch(`${baseURL}?method=createItemCategoryMaster`,
         {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
@@ -28,7 +28,7 @@ async function createItemCategoryService(data) {
 
 
 async function updateItemCategory(id, data) {
-    let baseURL = "http://localhost/project-mit/viru/server/controller/ItemCategoryController.php";
+    let baseURL = "../../server/controller/ItemCategoryController.php";
     const response = await fetch(`${baseURL}?method=updateItemCategoryMaster&id=${encodeURIComponent(id)}`,
         {
             method: "PUT",
@@ -44,7 +44,7 @@ async function updateItemCategory(id, data) {
 
 
 async function deleteItemCategoryMasterService(id) {
-    let baseURL = "http://localhost/project-mit/viru/server/controller/ItemCategoryController.php";
+    let baseURL = "../../server/controller/ItemCategoryController.php";
     const response = await fetch(`${baseURL}?method=deleteItemCategoryMaster&id=${encodeURIComponent(id)}`,
         {
             method: "DELETE"

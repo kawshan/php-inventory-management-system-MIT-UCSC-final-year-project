@@ -1,6 +1,6 @@
  async function getAllDesignationsService() {
 
-     let baseURL ="http://localhost/project-mit/viru/server/controller/DesignationController.php";
+     let baseURL ="../../server/controller/DesignationController.php";
      const response = await fetch(
         `${baseURL}?method=findAll`
     );

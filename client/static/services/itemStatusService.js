@@ -1,6 +1,6 @@
  async function getAllItemStatus() {
 
-     let baseURL ="http://localhost/project-mit/viru/server/controller/ItemStatusController.php";
+     let baseURL ="../../server/controller/ItemStatusController.php";
      const response = await fetch(
         `${baseURL}?method=getAllItemStatus`
     );

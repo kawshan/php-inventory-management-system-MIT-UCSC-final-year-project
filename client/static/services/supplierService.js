@@ -1,6 +1,6 @@
  async function getAllSupplierService() {
 
-     let baseURL ="http://localhost/project-mit/viru/server/controller/SupplierController.php";
+     let baseURL ="../../server/controller/SupplierController.php";
      const response = await fetch(
         `${baseURL}?method=findAll`
     );

@@ -1,7 +1,6 @@
 <?php
 
-class Database
-{
+class Database {
 
     private $host = "localhost";
     private $user = "root";
@@ -9,8 +8,7 @@ class Database
     private $database = "inventory_management_php";
 
 
-    public function connect()
-    {
+    public function connect() {
         try {
             $connection = new PDO("mysql:host=$this->host;dbname=$this->database", $this->user, $this->password);
 

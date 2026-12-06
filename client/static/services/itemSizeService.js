@@ -1,6 +1,6 @@
  async function getAllItemSizes() {
 
-     let baseURL ="http://localhost/project-mit/viru/server/controller/ItemSizeController.php";
+     let baseURL ="../../server/controller/ItemSizeController.php";
      const response = await fetch(
         `${baseURL}?method=getAllItemSize`
     );

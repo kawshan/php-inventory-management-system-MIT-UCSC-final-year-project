@@ -187,18 +187,24 @@ Name is ${itemCategoryMaster.item_category_master_name}
 Short Name is ${itemCategoryMaster.item_category_master_code}
 Price is ${itemCategoryMaster.item_category_master_status}`);
 
-        if (userConfirm){
-            const serverResponse = await createItemCategoryService(itemCategoryMaster);
-            if (serverResponse.success){
-                alert(`Save Success`);
-                setTimeout(()=>{
-                    window.location.reload();
-                },500)
-            }else {
-                alert(`Something Went Wrong ${serverResponse.message}`)
+        if (userConfirm) {
+            try {
+                const serverResponse = await createItemCategoryService(itemCategoryMaster);
+
+                if (serverResponse.success) {
+                    alert("Save Success");
+
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 500);
+                }
+
+            } catch (error) {
+                alert(`Something Went Wrong: ${error.message}`);
             }
-        }else {
-            alert(`User Cancelled the Operation`);
+
+        } else {
+            alert("User Cancelled the Operation");
         }
     }else {
         alert(`You Have Following Errors \n ${errors}`);

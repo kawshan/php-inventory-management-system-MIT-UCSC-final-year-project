@@ -52,6 +52,7 @@ class RawMaterialCategoryController {
 
 
     public function create() {
+        header("Content-Type: application/json");
         try {
             $data = json_decode(
                 file_get_contents("php://input"),
@@ -60,15 +61,22 @@ class RawMaterialCategoryController {
 
             $id = $this->rawMaterialCategory->create($data);
 
-            header("Content-Type: application/json");
+            if ($id!==false) {
 
-            http_response_code(201);
-
-            echo json_encode([
-                "success" => true,
-                "message" => "Item created successfully",
-                "id" => $id
-            ]);
+                http_response_code(201);
+                echo json_encode([
+                    "success" => true,
+                    "message" => "Item created successfully",
+                    "id" => $id
+                ]);
+            }else{
+                http_response_code(400);
+                echo json_encode([
+                    "success" => false,
+                    "message" => "Item already exists",
+                    "id" => null
+                ]);
+            }
 
         } catch (Throwable $error) {
             http_response_code(500);

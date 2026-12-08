@@ -51,12 +51,20 @@ class ItemCategoryController {
         $data = json_decode(file_get_contents("php://input"), true);
         $id = $this->itemCategoryMaster->createItemCategory($data);
         header('Content-Type: application/json');
-        http_response_code(200);
-        echo json_encode([
-            "success" => true,
-            "message" => "Item Category successfully created",
-            "id" => $id
-        ]);
+        if ($id!==false){
+            http_response_code(200);
+            echo json_encode([
+                "success" => true,
+                "message" => "Item Category successfully created",
+                "id" => $id
+            ]);
+        }else{
+            echo json_encode([
+                "success" => false,
+                "message" => "Item Category not created",
+            ]);
+        }
+
     }
 
 

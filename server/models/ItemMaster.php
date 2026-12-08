@@ -40,6 +40,20 @@ class ItemMaster {
 
     // CREATE ITEM
     public function create($data) {
+
+        $existing = "SELECT 1 FROM item_master WHERE item_master_name=:item_master_name";
+
+        $statement = $this->connection->prepare($existing);
+        $statement->execute([
+            ":item_master_name" => $data["item_master_name"]
+        ]);
+
+        if ($statement->fetch()) {
+            return false;
+        }
+
+
+
         $sql = "INSERT INTO item_master
         (
             item_master_name,

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Raw Material Stock Report</title>
+
+
+    <!-- Bootstrap linking codes -->
+    <link rel="stylesheet" href="../static/bootstrap-5.2/css/bootstrap.min.css">
+    <script src="../static/bootstrap-5.2/js/bootstrap.min.js"></script>
+
+    <!-- Tailwind linking code -->
+    <script src="../static/tailwind/browser@4.js"></script>
+
+    <!-- Sweet Alert code links -->
+    <link rel="stylesheet" href="../static/sweetAlert/sweetalert2.min.css">
+    <script src="../static/sweetAlert/sweetalert2.all.min.js"></script>
+
+    <!-- Data table links -->
+    <script src="../static/datatable/js/dataTables.min.js"></script>
+    <script src="../static/datatable/js/dataTables.buttons.min.js"></script>
+    <script src="../static/datatable/js/buttons.dataTables.min.js"></script>
+    <script src="../static/datatable/js/jszip.min.js"></script>
+    <script src="../static/datatable/js/pdfmake.min.js"></script>
+    <script src="../static/datatable/js/vfs_fonts.js"></script>
+    <link rel="stylesheet" href="../static/datatable/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="../static/datatable/css/buttons.dataTables.min.css">
+
+    <!-- Controller file linking code -->
+    <script src="../static/controllerJS/rawmaterialReport.js"></script>
+
+    <script src="../static/services/rawMaterialReportService.js"></script>
+
+
+
+
+</head>
+<body class="container-fluid" style="font-family: 'Helvetica Neue'">
+<h1 class="text-center bg-emerald-900 mt-2 p-4 rounded-2 text-white">Raw Material Stock Report</h1>
+<div>
+    <!--  production master table start-->
+    <div class="relative overflow-x-auto shadow-xs rounded-base border border-default mt-5">
+        <table class="table text-sm table-bordered table-striped" id="reportTable">
+            <thead class="text-sm text-body bg-emerald-600 border-b rounded-base border-default">
+            <tr>
+                <th scope="col" class="px-6 py-3 font-medium text-center">#</th>
+                <th scope="col" class="px-6 py-3 font-medium text-center">Raw Material Name</th>
+                <th scope="col" class="px-6 py-3 font-medium text-center">Quantity</th>
+            </tr>
+            </thead>
+            <tbody id="reportTableTbody">
+
+            </tbody>
+        </table>
+    </div>
+    <!--  production master table end-->
+</div>
+</body>
+</html>

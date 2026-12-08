@@ -54,11 +54,11 @@ left join asset_status as ass on am.asset_status_id = ass.id order by am.id desc
 
     public function create($data) {
 
-        $existing = "SELECT 1 FROM asset_master WHERE name=:name";
+        $existing = "SELECT 1 FROM asset_master WHERE serial_number=:serial_number";
 
         $statement = $this->connection->prepare($existing);
         $statement->execute([
-            ":name" => $data["name"]
+            ":serial_number" => $data["serial_number"]
         ]);
 
         if ($statement->fetch()) {

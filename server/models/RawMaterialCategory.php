@@ -29,6 +29,20 @@ class RawMaterialCategory {
     }
 
     public function create($data) {
+
+        $existing = "SELECT 1 FROM raw_material_category WHERE name=:name";
+
+        $statement = $this->connection->prepare($existing);
+        $statement->execute([
+            ":name" => $data["name"]
+        ]);
+
+        if ($statement->fetch()) {
+            return false;
+        }
+
+
+
         $sql = "insert into raw_material_category(
 code,
 name,

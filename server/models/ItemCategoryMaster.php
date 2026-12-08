@@ -26,6 +26,20 @@ class ItemCategoryMaster {
 
 
     public function createItemCategory($data) {
+
+        $existing = "SELECT 1 FROM item_category_master WHERE item_category_master_name=:item_category_master_name";
+
+        $statement = $this->connection->prepare($existing);
+        $statement->execute([
+            ":item_category_master_name" => $data["item_category_master_name"]
+        ]);
+
+        if ($statement->fetch()) {
+            return false;
+        }
+
+
+
         $sql="insert into item_category_master
     (item_category_master_name,item_category_master_code,item_category_master_added_date,item_category_master_modify_date,item_category_master_delete_date,item_category_master_status) 
     values(:name,:code,:date,:modify_date,:delete_date,:status)";

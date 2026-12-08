@@ -66,18 +66,25 @@ class ItemMasterController {
                 file_get_contents("php://input"),
                 true
             );
-
             $id = $this->itemMaster->create($data);
-
             header("Content-Type: application/json");
+            if ($id!==false) {
+                http_response_code(201);
+                echo json_encode([
+                    "success" => true,
+                    "message" => "Item created successfully",
+                    "id" => $id
+                ]);
+            }else{
+                http_response_code(400);
+                echo json_encode([
+                    "success" => false,
+                    "message" => "item already exists",
+                    "id" => null
+                ]);
+            }
 
-            http_response_code(201);
 
-            echo json_encode([
-                "success" => true,
-                "message" => "Item created successfully",
-                "id" => $id
-            ]);
 
         } catch (Throwable $error) {
             http_response_code(500);

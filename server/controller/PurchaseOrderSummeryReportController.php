@@ -1,28 +1,28 @@
 <?php
 
-require_once "../../config/database.php";
-require_once "../../models/reports/AllRawMaterialReport.php";
+require_once "../config/database.php";
+require_once "../models/PurchaseOrderSummeryReport.php";
 
 header("Content-Type: application/json");
 
 $database = new Database();
 $connection = $database->connect();
 
-$allRawMaterialReport = new AllRawMaterialReport($connection);
+$purchaseOrderSummeryReport = new PurchaseOrderSummeryReport($connection);
 
-class AllRawMaterialReportController {
+class PurchaseOrderSummeryReportController {
 
-    private $allRawMaterialReport;
+    private $purchaseOrderSummeryReport;
 
-    public function __construct($allRawMaterialReport) {
-        $this->allRawMaterialReport = $allRawMaterialReport;
+    public function __construct($purchaseOrderSummeryReport) {
+        $this->purchaseOrderSummeryReport = $purchaseOrderSummeryReport;
     }
 
-    public function getAllRawMaterialReport() {
+    public function getReport($fromDate, $toDate) {
 
         try {
 
-            $resultList = $this->allRawMaterialReport->getAllRawMaterialReport();
+            $resultList = $this->purchaseOrderSummeryReport->getAllPurchaseOrderSummeryReport($fromDate, $toDate);
 
             http_response_code(200);
 
@@ -40,15 +40,14 @@ class AllRawMaterialReportController {
     }
 }
 
-$controller = new AllRawMaterialReportController($allRawMaterialReport);
-
+$controller = new PurchaseOrderSummeryReportController($purchaseOrderSummeryReport);
 $method = $_GET['method'] ?? "";
 
 switch ($method) {
 
     case "getReport":
 
-        $controller->getAllRawMaterialReport();
+        $controller->getReport($_GET['fromDate'], $_GET['toDate']);
 
         break;
 

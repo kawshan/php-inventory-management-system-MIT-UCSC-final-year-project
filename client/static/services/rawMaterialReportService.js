@@ -1,6 +1,6 @@
  async function getRawMaterialReportService() {
 
-     let baseURL ="../../server/controller/reports/AllRawMaterialReportController.php";
+     let baseURL ="../../server/controller/AllRawMaterialReportController.php";
      const response = await fetch(
         `${baseURL}?method=getReport`
     );

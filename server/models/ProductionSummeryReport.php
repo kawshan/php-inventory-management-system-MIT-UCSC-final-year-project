@@ -32,7 +32,7 @@ class ProductionSummeryReport {
 
         ORDER BY
             pro.production_master_date DESC,
-            pro.id";
+            pro.id desc";
 
         $statement = $this->connection->prepare($sql);
 

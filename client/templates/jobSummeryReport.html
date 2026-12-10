@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Job Summery Report</title>
+
+
+    <!-- Bootstrap linking codes -->
+    <link rel="stylesheet" href="../static/bootstrap-5.2/css/bootstrap.min.css">
+    <script src="../static/bootstrap-5.2/js/bootstrap.min.js"></script>
+
+    <!-- Tailwind linking code -->
+    <script src="../static/tailwind/browser@4.js"></script>
+
+    <!-- Sweet Alert code links -->
+    <link rel="stylesheet" href="../static/sweetAlert/sweetalert2.min.css">
+    <script src="../static/sweetAlert/sweetalert2.all.min.js"></script>
+
+    <!-- Data table links -->
+    <script src="../static/datatable/js/dataTables.min.js"></script>
+    <script src="../static/datatable/js/dataTables.buttons.min.js"></script>
+    <script src="../static/datatable/js/buttons.dataTables.min.js"></script>
+    <script src="../static/datatable/js/jszip.min.js"></script>
+    <script src="../static/datatable/js/pdfmake.min.js"></script>
+    <script src="../static/datatable/js/vfs_fonts.js"></script>
+    <link rel="stylesheet" href="../static/datatable/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="../static/datatable/css/buttons.dataTables.min.css">
+
+    <!-- Controller file linking code -->
+    <script src="../static/controllerJS/jobSummeryReport.js"></script>
+
+    <!-- Service file links -->
+    <script src="../static/services/jobSummeryReportService.js"></script>
+
+    <!-- Helping files link -->
+    <script src="../static/commonJS/dropDownGenerator.js"></script>
+    <script src="../static/validators/textValidator.js"></script>
+    <script src="../static/validators/dropdownValidator.js"></script>
+
+
+</head>
+<body class="container-fluid" style="font-family: 'Helvetica Neue'">
+
+<h1 class="text-center bg-emerald-900 mt-2 p-4 rounded-2 text-white">
+    Job Summery Report
+</h1>
+
+<div class="p-4">
+
+    <div class="row">
+
+        <div class="col-4"></div>
+
+        <div class="col-2">
+
+            <label class="form-label" for="textFromDate">From Date</label>
+
+            <input type="date" id="textFromDate" class="form-control fw-bold"
+                   style="height: 60px"
+                   onchange="textValidator(this,'','jobSummery','fromDate')">
+
+            <div class="valid-feedback">Looks good!</div>
+            <div class="invalid-feedback">Please enter a valid Date</div>
+
+        </div>
+
+        <div class="col-2">
+
+            <label class="form-label" for="textToDate">To Date</label>
+
+            <input type="date" id="textToDate" class="form-control fw-bold"
+                   style="height: 60px"
+                   onchange="textValidator(this,'','jobSummery','toDate')">
+
+            <div class="valid-feedback">Looks good!</div>
+            <div class="invalid-feedback">Please enter a valid Date</div>
+
+        </div>
+
+        <div class="col-4"></div>
+
+    </div>
+
+
+    <div class="row">
+
+        <div class="col-10"></div>
+
+        <div class="col-2">
+
+            <button type="button" id="btnLoadData"
+                    onclick="loadDataToTable()"
+                    class="rounded bg-emerald-800 px-3 py-2 text-neutral-50 hover:bg-black">
+
+                Load Job Summery
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- Report table start -->
+
+    <div class="relative overflow-x-auto shadow-xs rounded-base border border-default mt-5">
+
+        <table class="table text-sm table-bordered table-striped" id="reportTable">
+
+            <thead class="text-sm text-body bg-emerald-600 border-b rounded-base border-default">
+
+            <tr>
+
+                <th scope="col" class="px-6 py-3 font-medium text-center">#</th>
+
+                <th scope="col" class="px-6 py-3 font-medium text-center">Date</th>
+
+                <th scope="col" class="px-6 py-3 font-medium text-center">Job Code</th>
+
+                <th scope="col" class="px-6 py-3 font-medium text-center">Item Name</th>
+
+                <th scope="col" class="px-6 py-3 font-medium text-center">Quantity</th>
+
+                <th scope="col" class="px-6 py-3 font-medium text-center">Description</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody id="reportTableTbody">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Report table end -->
+
+
+</div>
+
+</body>
+</html>

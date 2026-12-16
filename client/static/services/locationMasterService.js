@@ -1,9 +1,6 @@
 async function getAllLocationService() {
-
     let baseURL = "../../server/controller/LocationMasterController.php";
-    const response = await fetch(
-        `${baseURL}?method=getAllLocations`
-    );
+    const response = await fetch(`${baseURL}?method=getAllLocations`);
 
     if (!response.ok) {
         throw new Error("Failed to get locations");

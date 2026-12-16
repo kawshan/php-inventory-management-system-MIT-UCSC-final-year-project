@@ -37,6 +37,7 @@
   <script src="../static/services/locationMasterService.js"></script>
   <script src="../static/services/invoiceStatusService.js"></script>
   <script src="../static/services/paymentTypeService.js"></script>
+  <script src="../static/services/getAvailableItemQuantityService.js"></script>
 
   <!--    helping files link-->
   <script src="../static/commonJS/dropDownGenerator.js"></script>
@@ -82,14 +83,15 @@
 
           <div class="col-2">
           <label class="form-label" for="selectItem">Item<i class="text-danger">*</i> </label>
-            <input type="text" class="form-control" id="selectItem" list="dataListItem" onchange="getInnerText(this)">
+            <input type="text" class="form-control" id="selectItem" list="dataListItem" onchange="getInnerText(this); checkQuantity()">
             <datalist id="dataListItem"></datalist>
           </div>
 
 
           <div class="col-2">
             <label class="form-label" for="textQuantity">Quantity</label>
-            <input type="text" id="textQuantity" class="form-control fw-bold" onkeyup="textValidatorWithoutToolTip(this,'','invoiceItem','invoice_header_has_item_quantity')">
+            <input type="text" id="textQuantity" class="form-control fw-bold" onkeyup="textValidatorWithoutToolTip(this,'','invoiceItem','invoice_header_has_item_quantity'); validateQuantity(this)">
+            <p id="labelAvailableQuantity" class="text-red-600"></p>
           </div>
 
           <div class="col-2">

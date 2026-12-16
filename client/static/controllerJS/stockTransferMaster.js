@@ -441,6 +441,7 @@ const deleteInnerRow = async (obj) =>{
             stockTransfer.items.splice(extIndex,1);
             alert(`Delete Success`);
             await refreshStockTransferInnerForm();
+            await refreshStockTransferInnerTable();
         }
     }
 }

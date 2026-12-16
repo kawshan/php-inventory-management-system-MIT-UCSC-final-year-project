@@ -704,3 +704,41 @@ document.addEventListener("keydown",async function (event){
 
     }
 })
+
+
+
+
+
+async function checkQuantity(){
+    let location = document.getElementById("selectBranchName");
+    let itemShortName = document.getElementById("selectItem")
+
+
+    const availableQuantity = await getAvailableItemQuantityService(location.value,itemShortName.value);
+    console.log(availableQuantity);
+    labelAvailableQuantity.innerText=availableQuantity
+}
+
+function validateQuantity(fieldId) {
+
+    const typedQuantity = Number(fieldId.value);
+
+    const availableQuantity = Number(labelAvailableQuantity.innerText);
+
+    if (fieldId.value === "" || typedQuantity <= 0 || typedQuantity > availableQuantity) {
+
+        console.log("not validated");
+
+        invoiceItem.invoice_header_has_item_quantity = null;
+
+        textQuantity.style.border = "1px solid red";
+
+    } else {
+
+        console.log("validated");
+
+        invoiceItem.invoice_header_has_item_quantity = typedQuantity;
+
+        textQuantity.style.border = "1px solid green";
+    }
+}

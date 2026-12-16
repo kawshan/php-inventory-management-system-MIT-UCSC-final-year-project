@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Item Stock Report</title>
+
+    <!-- Bootstrap linking codes -->
+    <link rel="stylesheet" href="../static/bootstrap-5.2/css/bootstrap.min.css">
+    <script src="../static/bootstrap-5.2/js/bootstrap.min.js"></script>
+
+    <!-- Tailwind linking code -->
+    <script src="../static/tailwind/browser@4.js"></script>
+
+    <!-- Sweet Alert code links -->
+    <link rel="stylesheet" href="../static/sweetAlert/sweetalert2.min.css">
+    <script src="../static/sweetAlert/sweetalert2.all.min.js"></script>
+
+    <!-- Data table links -->
+    <script src="../static/datatable/js/dataTables.min.js"></script>
+    <script src="../static/datatable/js/dataTables.buttons.min.js"></script>
+    <script src="../static/datatable/js/buttons.dataTables.min.js"></script>
+    <script src="../static/datatable/js/jszip.min.js"></script>
+    <script src="../static/datatable/js/pdfmake.min.js"></script>
+    <script src="../static/datatable/js/vfs_fonts.js"></script>
+
+    <link rel="stylesheet" href="../static/datatable/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="../static/datatable/css/buttons.dataTables.min.css">
+
+    <!-- Existing location service -->
+    <script src="../static/services/locationMasterService.js"></script>
+
+    <!-- Controller file linking code -->
+    <script src="../static/controllerJS/itemStockReport.js"></script>
+
+    <!-- Service file linking code -->
+    <script src="../static/services/itemStockReportService.js"></script>
+
+    <script src="../static/commonJS/dropDownGenerator.js"></script>
+
+</head>
+
+<body class="container-fluid" style="font-family: 'Helvetica Neue'">
+
+<h1 class="text-center bg-emerald-900 mt-2 p-4 rounded-2 text-white">
+    Item Stock Report
+</h1>
+
+<div class="container-fluid mt-4">
+
+    <div class="row align-items-end">
+
+        <div class="col-md-4">
+
+            <label class="form-label" for="selectBranchName">
+                Branch Name<i class="text-danger">*</i>
+            </label>
+
+            <select class="form-select" id="selectBranchName" style="height: 50px" required>
+            </select>
+
+        </div>
+
+        <div class="col-md-2">
+
+            <button type="button"
+                    class="btn btn-success w-100"
+                    style="height: 50px"
+                    onclick="refreshReportTable()">
+
+                Generate Report
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- Report table start -->
+
+    <div class="relative overflow-x-auto shadow-xs rounded-base border border-default mt-5">
+
+        <table class="table text-sm table-bordered table-striped" id="reportTable">
+
+            <thead class="text-sm text-body bg-emerald-600 border-b rounded-base border-default">
+
+            <tr>
+
+                <th scope="col" class="px-6 py-3 font-medium text-center">#</th>
+
+                <th scope="col" class="px-6 py-3 font-medium text-center">
+                    Item Short Name
+                </th>
+
+                <th scope="col" class="px-6 py-3 font-medium text-center">
+                    Available Stock
+                </th>
+
+            </tr>
+
+            </thead>
+
+            <tbody id="reportTableTbody">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Report table end -->
+
+</div>
+
+</body>
+</html>

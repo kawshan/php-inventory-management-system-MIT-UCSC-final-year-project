@@ -102,8 +102,8 @@ const refreshStockTransferTable = async ()=>{
 
         row.appendChild(actionCell);
         actionCell.appendChild(refillButton);
-        actionCell.appendChild(printButton);
         actionCell.appendChild(deleteButton);
+        actionCell.appendChild(printButton);
 
 
         tableBody.appendChild(row);
@@ -280,10 +280,205 @@ Status is ${obj.stock_transfer_master_status}
 
 
 
-const printStockTransferMaster = ()=>{
+const printStockTransferMaster = (obj) => {
+    // 1. Format helpers
+    const formatQty = (val) => {
+        const num = parseFloat(val) || 0;
+        return num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 });
+    };
 
+    const formatDate = (dateStr) => {
+        if (!dateStr) return '-';
+        const d = new Date(dateStr);
+        if (isNaN(d)) return dateStr;
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
+    };
 
-}
+    // 2. Location info
+    const loc = obj.location || {};
+    const fromLocation = loc.from_location_name || loc.from_location_id || '';
+    const toLocation = loc.to_location_name || loc.to_location_id || '';
+
+    // 3. Build Table Rows & Calculate Total Quantity
+    let totalQty = 0;
+    const items = obj.items || [];
+
+    const tableRows = items.map((item, index) => {
+        const qty = parseFloat(item.stock_transfer_master_has_item_master_quantity) || 0;
+        totalQty += qty;
+
+        const itemName = item.item_master_short_name ? item.item_master_short_name.trim() : '-';
+        const description = item.stock_transfer_master_has_item_master_description || '-';
+
+        return `
+            <tr class="border-b border-gray-800 break-inside-avoid">
+                <td class="border-r border-gray-800 px-3 py-2 text-center">${index + 1}</td>
+                <td class="border-r border-gray-800 px-3 py-2 font-medium">${itemName}</td>
+                <td class="border-r border-gray-800 px-3 py-2 text-gray-700">${description}</td>
+                <td class="px-3 py-2 text-right font-semibold tabular-nums">${formatQty(qty)}</td>
+            </tr>
+        `;
+    }).join('');
+
+    // 4. Open New Window & Write HTML
+    const newWindow = window.open('', '_blank');
+    newWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Stock Transfer - ${obj.stock_transfer_master_code || ''}</title>
+
+            <!-- Tailwind v4 linking code -->
+            <script src="../static/tailwind/browser@4.js"></script>
+
+            <style>
+                /* A4 Page Setup */
+                @page {
+                    size: A4 portrait;
+                    margin: 12mm;
+                }
+
+                body {
+                    font-family: Arial, Helvetica, sans-serif;
+                    color: #111827;
+                    background: white;
+                    margin: 0;
+                    padding: 0;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+
+                /* Repeat table header on every printed page */
+                thead {
+                    display: table-header-group;
+                }
+                tr {
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+
+                /* Push signature block to the end of the final page */
+                .page-wrapper {
+                    display: flex;
+                    flex-direction: column;
+                    min-height: 100vh;
+                }
+
+                @media print {
+                    .page-wrapper {
+                        min-height: calc(297mm - 24mm);
+                    }
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+            </style>
+        </head>
+        <body class="p-4 sm:p-0 text-xs">
+
+            <div class="page-wrapper max-w-[210mm] mx-auto bg-white">
+
+                <!-- TOP CONTENT -->
+                <div>
+                    <!-- Title -->
+                    <div class="text-center mb-6">
+                        <h1 class="text-xl font-bold tracking-wide uppercase text-gray-900">Stock Transfer</h1>
+                    </div>
+
+                    <!-- Transfer Locations & Meta Info Row -->
+                    <div class="flex justify-between items-start gap-6 mb-6">
+
+                        <!-- From / To Location Box -->
+                        <div class="w-1/2">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">Transfer Locations</p>
+                            <div class="border border-gray-800 rounded-md p-3 min-h-[76px] leading-relaxed bg-gray-50/40">
+                                <p class="text-gray-900"><span class="font-semibold">From:</span> ${fromLocation}</p>
+                                <p class="text-gray-900 mt-1"><span class="font-semibold">To:</span> ${toLocation}</p>
+                            </div>
+                        </div>
+
+                        <!-- Transfer Details Table -->
+                        <div class="w-5/12 mt-5">
+                            <table class="w-full border-collapse border border-gray-800 text-xs">
+                                <tbody>
+                                    <tr class="border-b border-gray-800">
+                                        <td class="px-3 py-1.5 font-semibold bg-gray-100 border-r border-gray-800 w-2/5">Transfer No</td>
+                                        <td class="px-3 py-1.5 font-bold">${obj.stock_transfer_master_code || '-'}</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-800">
+                                        <td class="px-3 py-1.5 font-semibold bg-gray-100 border-r border-gray-800">Transfer Date</td>
+                                        <td class="px-3 py-1.5 font-semibold">${formatDate(obj.stock_transfer_master_date)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-3 py-1.5 font-semibold bg-gray-100 border-r border-gray-800">Created At</td>
+                                        <td class="px-3 py-1.5">${obj.stock_transfer_master_added_date_time || '-'}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Main Items Table -->
+                    <table class="w-full border-collapse border border-gray-800 text-xs mb-6">
+                        <thead>
+                            <tr class="bg-gray-100 border-b border-gray-800 text-gray-900">
+                                <th class="border-r border-gray-800 px-3 py-2.5 text-center w-12">#</th>
+                                <th class="border-r border-gray-800 px-3 py-2.5 text-left w-[30%]">Item Name</th>
+                                <th class="border-r border-gray-800 px-3 py-2.5 text-left">Description</th>
+                                <th class="px-3 py-2.5 text-right w-28">Quantity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRows || `
+                                <tr>
+                                    <td colspan="4" class="px-3 py-6 text-center text-gray-500">No transfer items found.</td>
+                                </tr>
+                            `}
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-gray-100 border-t-2 border-gray-800 font-bold break-inside-avoid">
+                                <td colspan="3" class="border-r border-gray-800 px-3 py-2 text-right uppercase tracking-wider">Total</td>
+                                <td class="px-3 py-2 text-right tabular-nums text-sm">${formatQty(totalQty)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- SIGNATURE SECTION (Always pushed to the very bottom of the last page) -->
+                <div class="mt-auto pt-16 pb-4 break-inside-avoid">
+                    <div class="grid grid-cols-3 gap-10 text-center">
+                        <div>
+                            <div class="border-t border-dotted border-gray-800 w-3/4 mx-auto mb-2"></div>
+                            <p class="font-semibold text-gray-800">Prepared by</p>
+                        </div>
+                        <div>
+                            <div class="border-t border-dotted border-gray-800 w-3/4 mx-auto mb-2"></div>
+                            <p class="font-semibold text-gray-800">Checked by</p>
+                        </div>
+                        <div>
+                            <div class="border-t border-dotted border-gray-800 w-3/4 mx-auto mb-2"></div>
+                            <p class="font-semibold text-gray-800">Approved by</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Auto print after Tailwind browser script renders styles -->
+            <script>
+                window.addEventListener('load', () => {
+                    setTimeout(() => {
+                        window.print();
+                    }, 300);
+                });
+            </script>
+        </body>
+        </html>
+    `);
+    newWindow.document.close();
+};
 
 
 

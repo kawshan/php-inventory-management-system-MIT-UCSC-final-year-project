@@ -94,7 +94,7 @@ const refreshGrnMasterTable = async () => {
             "bg-emerald-800",
             "px-3",
             "py-2",
-            "text-neutral-50",
+            "text-amber-200",
             "hover:bg-black"
         );
 
@@ -112,7 +112,7 @@ const refreshGrnMasterTable = async () => {
             "bg-emerald-800",
             "px-3",
             "py-2",
-            "text-neutral-50",
+            "text-red-200",
             "hover:bg-black"
         );
 
@@ -120,6 +120,25 @@ const refreshGrnMasterTable = async () => {
             deleteGrnMaster(item);
         };
 
+
+
+        // delete button
+        const printButton = document.createElement("button");
+
+        printButton.textContent = "Print";
+
+        printButton.classList.add(
+            "rounded",
+            "bg-emerald-800",
+            "px-3",
+            "py-2",
+            "text-blue-200",
+            "hover:bg-black"
+        );
+
+        printButton.onclick = () => {
+            printGrnMaster(item);
+        };
 
         // append cells to row
         row.appendChild(idCell);
@@ -131,6 +150,7 @@ const refreshGrnMasterTable = async () => {
 
         actionCell.appendChild(refillButton);
         actionCell.appendChild(deleteButton);
+        actionCell.appendChild(printButton);
 
         tableBody.appendChild(row);
 
@@ -418,10 +438,225 @@ Status is ${obj.status}
 
 // print function
 const printGrnMaster = (obj) => {
+    // 1. Format helpers
+    const formatCurrency = (val) => {
+        const num = parseFloat(val) || 0;
+        return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
 
-    // print functionality can be implemented later
+    const formatQty = (val) => {
+        const num = parseFloat(val) || 0;
+        return num.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+    };
 
-}
+    const formatDate = (dateStr) => {
+        if (!dateStr) return '-';
+        const d = new Date(dateStr);
+        if (isNaN(d)) return dateStr;
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
+    };
+
+    // 2. Supplier & PO reference info
+    const sup = obj.supplier_details || {};
+    const supplierName = sup.supplier_name || '';
+    const supplierAddress = sup.address || '';
+    const supplierPhone = sup.telephone || '';
+    const supplierContact = sup.contact_person || '';
+
+    const poRef = (obj.our_purchase_order && obj.our_purchase_order.our_purchase_order_code) || '-';
+
+    // 3. Build Table Rows & Calculate Grand Total
+    let grandTotal = 0;
+    const rawMaterials = obj.rawMaterials || [];
+
+    const tableRows = rawMaterials.map((item, index) => {
+        const qty = parseFloat(item.quantity) || 0;
+        const rate = parseFloat(item.rate) || 0;
+        const value = qty * rate;
+        grandTotal += value;
+
+        const name = item.rms_name ? item.rms_name.trim() : '-';
+        const description = item.description || '-';
+
+        return `
+            <tr class="border-b border-gray-800 break-inside-avoid">
+                <td class="border-r border-gray-800 px-3 py-2 text-center">${index + 1}</td>
+                <td class="border-r border-gray-800 px-3 py-2 font-medium">${name}</td>
+                <td class="border-r border-gray-800 px-3 py-2 text-gray-700">${description}</td>
+                <td class="border-r border-gray-800 px-3 py-2 text-right tabular-nums">${formatQty(qty)}</td>
+                <td class="border-r border-gray-800 px-3 py-2 text-right tabular-nums">${formatCurrency(rate)}</td>
+                <td class="px-3 py-2 text-right font-medium tabular-nums">${formatCurrency(value)}</td>
+            </tr>
+        `;
+    }).join('');
+
+    // 4. Open New Window & Write HTML
+    const newWindow = window.open('', '_blank');
+    newWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>GRN - ${obj.code || ''}</title>
+
+            <!-- Tailwind v4 linking code -->
+            <script src="../static/tailwind/browser@4.js"></script>
+
+            <style>
+                /* A4 Page Setup */
+                @page {
+                    size: A4 portrait;
+                    margin: 12mm;
+                }
+
+                body {
+                    font-family: Arial, Helvetica, sans-serif;
+                    color: #111827;
+                    background: white;
+                    margin: 0;
+                    padding: 0;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+
+                /* Repeat table header on every printed page */
+                thead {
+                    display: table-header-group;
+                }
+                tr {
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+
+                /* Push signature block to the end of the final page */
+                .page-wrapper {
+                    display: flex;
+                    flex-direction: column;
+                    min-height: 100vh;
+                }
+
+                @media print {
+                    .page-wrapper {
+                        min-height: calc(297mm - 24mm);
+                    }
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+            </style>
+        </head>
+        <body class="p-4 sm:p-0 text-xs">
+
+            <div class="page-wrapper max-w-[210mm] mx-auto bg-white">
+
+                <!-- TOP CONTENT -->
+                <div>
+                    <!-- Title -->
+                    <div class="text-center mb-6">
+                        <h1 class="text-xl font-bold tracking-wide uppercase text-gray-900">Goods Received Note</h1>
+                    </div>
+
+                    <!-- Supplier & GRN Info Row -->
+                    <div class="flex justify-between items-start gap-6 mb-6">
+
+                        <!-- Supplier Box (stays empty when fields are null) -->
+                        <div class="w-1/2">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">Supplier</p>
+                            <div class="border border-gray-800 rounded-md p-3 min-h-[84px] leading-relaxed bg-gray-50/40">
+                                <p class="font-bold text-sm text-gray-900">${supplierName}</p>
+                                <p class="text-gray-700">${supplierAddress}</p>
+                                <p class="text-gray-700">${supplierPhone}</p>
+                                <p class="text-gray-700">${supplierContact}</p>
+                            </div>
+                        </div>
+
+                        <!-- GRN Details Table -->
+                        <div class="w-5/12 mt-5">
+                            <table class="w-full border-collapse border border-gray-800 text-xs">
+                                <tbody>
+                                    <tr class="border-b border-gray-800">
+                                        <td class="px-3 py-1.5 font-semibold bg-gray-100 border-r border-gray-800 w-2/5">GRN No</td>
+                                        <td class="px-3 py-1.5 font-bold">${obj.code || '-'}</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-800">
+                                        <td class="px-3 py-1.5 font-semibold bg-gray-100 border-r border-gray-800">GRN Date</td>
+                                        <td class="px-3 py-1.5 font-semibold">${formatDate(obj.date)}</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-800">
+                                        <td class="px-3 py-1.5 font-semibold bg-gray-100 border-r border-gray-800">PO No</td>
+                                        <td class="px-3 py-1.5">${poRef}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-3 py-1.5 font-semibold bg-gray-100 border-r border-gray-800">Created At</td>
+                                        <td class="px-3 py-1.5">${obj.added_date_time || '-'}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Main Raw Materials Table -->
+                    <table class="w-full border-collapse border border-gray-800 text-xs mb-6">
+                        <thead>
+                            <tr class="bg-gray-100 border-b border-gray-800 text-gray-900">
+                                <th class="border-r border-gray-800 px-3 py-2.5 text-center w-10">#</th>
+                                <th class="border-r border-gray-800 px-3 py-2.5 text-left w-[28%]">Raw Material Name</th>
+                                <th class="border-r border-gray-800 px-3 py-2.5 text-left w-[28%]">Description</th>
+                                <th class="border-r border-gray-800 px-3 py-2.5 text-right w-24">Qty</th>
+                                <th class="border-r border-gray-800 px-3 py-2.5 text-right w-24">Rate</th>
+                                <th class="px-3 py-2.5 text-right w-28">Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRows || `
+                                <tr>
+                                    <td colspan="6" class="px-3 py-6 text-center text-gray-500">No raw materials found.</td>
+                                </tr>
+                            `}
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-gray-100 border-t-2 border-gray-800 font-bold break-inside-avoid">
+                                <td colspan="5" class="border-r border-gray-800 px-3 py-2 text-right uppercase tracking-wider">Total</td>
+                                <td class="px-3 py-2 text-right tabular-nums text-sm">${formatCurrency(grandTotal)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- SIGNATURE SECTION (Always pushed to the very bottom of the last page) -->
+                <div class="mt-auto pt-16 pb-4 break-inside-avoid">
+                    <div class="grid grid-cols-3 gap-10 text-center">
+                        <div>
+                            <div class="border-t border-dotted border-gray-800 w-3/4 mx-auto mb-2"></div>
+                            <p class="font-semibold text-gray-800">Prepared by</p>
+                        </div>
+                        <div>
+                            <div class="border-t border-dotted border-gray-800 w-3/4 mx-auto mb-2"></div>
+                            <p class="font-semibold text-gray-800">Checked by</p>
+                        </div>
+                        <div>
+                            <div class="border-t border-dotted border-gray-800 w-3/4 mx-auto mb-2"></div>
+                            <p class="font-semibold text-gray-800">Approved by</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Auto print after Tailwind browser script renders styles -->
+            <script>
+                window.addEventListener('load', () => {
+                    setTimeout(() => {
+                        window.print();
+                    }, 300);
+                });
+            </script>
+        </body>
+        </html>
+    `);
+    newWindow.document.close();
+};
 
 
 // inner functions start from here
@@ -435,21 +670,16 @@ const refreshInnerForm = async () => {
     oldGrnRawMaterial = null;
 
     selectItem.style.border = "1px solid #ced4da";
-
     textQuantity.style.border = "1px solid #ced4da";
-
     textRate.style.border = "1px solid #ced4da";
-
     textDescription.style.border = "1px solid #ced4da";
 
     selectItem.value = "";
-
     textQuantity.value = "";
-
     textRate.value = "";
-
     textDescription.value = "";
 
+    document.getElementById("labelAvailableQuantity").innerText = "0";
 
     rawMaterialsList = await getAllRawMaterialService();
 
@@ -459,9 +689,8 @@ const refreshInnerForm = async () => {
         "name"
     );
 
-
     // raw material selection
-    selectItem.onchange = () => {
+    selectItem.onchange = async () => {
 
         const selectedValue = selectItem.value;
 
@@ -478,18 +707,20 @@ const refreshInnerForm = async () => {
 
             selectItem.style.border = "1px solid green";
 
+            await checkQuantity();
+
         } else {
 
             grnRawMaterial.raw_material_master_id = null;
-
             grnRawMaterial.name = null;
+            grnRawMaterial.quantity = null;
 
             selectItem.style.border = "1px solid red";
 
+            document.getElementById("labelAvailableQuantity").innerText = "0";
         }
 
     };
-
 
     await refreshInnerTable();
 
@@ -699,24 +930,49 @@ const grnMasterDuplicateCheck = async () => {
 
 
 const getIdFromOurPurchaseOrderCode = async () => {
+
     const ourPoField = document.getElementById("textOurPurchaseOrder");
-    const val = ourPoField.value;
+
+    const val = ourPoField.value.trim();
+
+    const availableLabel = document.getElementById("labelAvailableQuantity");
+
+    if (val === "") {
+
+        grnMaster.our_purchase_order_id = null;
+
+        availableLabel.innerText = "0";
+
+        ourPoField.classList.remove("is-valid");
+        ourPoField.classList.add("is-invalid");
+
+        return;
+    }
 
     const serverResponse = await getAllPurchaseOrderIdByCodeService(val);
 
     if (serverResponse) {
+
         grnMaster.our_purchase_order_id = serverResponse;
+
         ourPoField.classList.remove("is-invalid");
         ourPoField.classList.add("is-valid");
-        console.log(serverResponse)
+
+        if (grnRawMaterial.raw_material_master_id != null) {
+            await checkQuantity();
+        }
 
     } else {
+
         grnMaster.our_purchase_order_id = null;
+
+        availableLabel.innerText = "0";
 
         ourPoField.classList.remove("is-valid");
         ourPoField.classList.add("is-invalid");
-        console.log(serverResponse)
+
     }
+
 };
 
 
@@ -753,7 +1009,87 @@ const getCodeFromPurchaseOrderID = async () => {
 
 
 
+async function checkQuantity() {
 
+    const purchaseOrderCode =
+        document.getElementById("textOurPurchaseOrder").value.trim();
+
+    const rawMaterialName =
+        document.getElementById("selectItem").value.trim();
+
+    const availableLabel =
+        document.getElementById("labelAvailableQuantity");
+
+    availableLabel.innerText = "0";
+
+    if (
+        purchaseOrderCode === "" ||
+        grnMaster.our_purchase_order_id == null ||
+        rawMaterialName === "" ||
+        grnRawMaterial.raw_material_master_id == null
+    ) {
+        return;
+    }
+
+    try {
+
+        const remainingQuantity =
+            await getRemainingRawMaterialQuantityService(
+                purchaseOrderCode,
+                rawMaterialName
+            );
+
+        console.log(remainingQuantity);
+
+        availableLabel.innerText = remainingQuantity.remaining_quantity;
+
+        // Validate quantity again if user has already entered one
+        if (textQuantity.value !== "") {
+            validateQuantity(textQuantity);
+        }
+
+    } catch (error) {
+
+        console.error("Error checking remaining quantity:", error);
+
+        availableLabel.innerText = "0";
+
+    }
+
+}
+
+
+function validateQuantity(fieldId) {
+
+    const typedQuantity = Number(fieldId.value);
+
+    const remainingQuantity = Number(
+        document.getElementById("labelAvailableQuantity").innerText
+    );
+
+    if (
+        fieldId.value === "" ||
+        typedQuantity <= 0 ||
+        typedQuantity > remainingQuantity
+    ) {
+
+        console.log("not validated");
+
+        grnRawMaterial.quantity = null;
+
+        fieldId.style.border = "1px solid red";
+
+    } else {
+
+        console.log("validated");
+
+        grnRawMaterial.quantity = typedQuantity;
+
+        fieldId.style.border = "1px solid green";
+
+    }
+
+}
 
 
 
